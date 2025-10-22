@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AED普及活動とGoogleマイマップでつくるボランティア</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* BASE & LAYOUT STYLES - 落ち着いた配色に統一 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            /* ベースカラーを深いインディゴ系に統一 (スライド1と統一) */
+            background: linear-gradient(135deg, #1A237E 0%, #303F9F 100%);
+            overflow: hidden;
+            color: white; /* 全体の文字色 */
+        }
+
+        .slides-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .slide {
+            min-width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 60px;
+            text-align: center;
+            /* 全スライドの背景を統一 */
+            background: linear-gradient(135deg, #1A237E 0%, #303F9F 100%);
+        }
+
+        /* TYPOGRAPHY & CONTENT STYLES */
+        .slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.4);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .slide h2 {
+            font-size: 2.8em;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 15px rgba(0,0,0,0.4);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.4em;
+            line-height: 1.8;
+            max-width: 900px;
+            margin: 0 auto;
+            text-shadow: 1px 1px 8px rgba(0,0,0,0.2);
+        }
+
+        .content-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+            width: 90%;
+            max-width: 900px;
+            text-align: left; /* リストを見やすくするため左寄せに */
+        }
+
+        ul {
+            list-style: none;
+            margin: 20px 0;
+            padding: 0;
+        }
+
+        ul li {
+            margin: 15px 0;
+            padding-left: 40px;
+            position: relative;
+        }
+
+        /* リストアイコンの調整 (落ち着いたゴールドに統一) */
+        ul li:before {
+            content: "✓";
+            position: absolute;
+            left: 10px;
+            color: #FFD700; /* マットなゴールド */
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+        
+        /* 手順リストのアイコン (落ち着いたゴールドに統一) */
+        .steps li:before {
+            content: "→";
+            color: #FFD700; /* マットなゴールド */
+            font-weight: bold;
+        }
+        
+        .important-list li:before {
+            content: "★";
+            color: #FFD700; /* マットなゴールド */
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        /* --- クイズ専用スタイル (スライド2) --- */
+        .quiz-question {
+            color: #ADD8E6; /* 落ち着いた明るい青 */
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        .quiz-answer {
+            color: #FFD700; /* マットなゴールドで答えを強調 */
+            font-weight: bold;
+            display: none; /* 初期状態で非表示 */
+            margin-left: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        .quiz-button {
+            padding: 5px 15px;
+            font-size: 0.9em;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-left: 10px;
+            outline: none;
+        }
+        .quiz-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* CUSTOM CONTENT ELEMENTS */
+        .highlight {
+            /* 強調色を落ち着いたペールゴールドに変更 */
+            background: rgba(255, 204, 153, 0.9);
+            color: #333; /* 文字を濃い色にして視認性アップ */
+            padding: 5px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-shadow: none;
+        }
+        /* スライド内のハイライトを調整 */
+        .content-box p .highlight {
+            padding: 3px 8px; 
+            font-size: 1em;
+        }
+        .emoji {
+            font-size: 1.5em;
+            margin: 0 5px;
+        }
+
+        .warning {
+            /* 警告色を深いバーガンディに変更 */
+            background: rgba(139, 0, 0, 0.3);
+            border-left: 4px solid #D32F2F; /* マットな深い赤 */
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .icon-large {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* CONTROLS */
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 1000;
+            max-width: calc(100% - 80px);
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-counter">
+        <span id="currentSlide">1</span> / <span id="totalSlides">15</span>
+    </div>
+
+    <div class="slides-container" id="slidesContainer">
+        <div class="slide slide-1">
+            <div class="icon-large">💡</div>
+            <h1>知っている、から、できるへ。</h1>
+            <h2 style="font-size: 2em; margin-bottom: 20px;">意味がない、を、意味があるへ。</h2>
+            <div class="content-box" style="text-align: center;">
+                <p style="font-size: 1.6em; margin-bottom: 30px;">**今日のテーマ：AED普及活動を通じてボランティアを考える**</p>
+
+                <div style="margin-bottom: 30px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px; padding: 20px; background: rgba(0,0,0,0.2);">
+                    <h3 style="font-size: 1.5em; margin-bottom: 15px; color: #ADD8E6;">私の活動の３つの柱</h3>
+                    <ul id="goalsList" style="list-style: none; padding: 0; text-align: center;">
+                        <li id="goal1" style="display: none; font-size: 1.4em; margin: 10px 0; color: #FFD700; text-shadow: 0 0 5px rgba(255,215,0,0.5);">AEDの誤解を解く。</li>
+                        <li id="goal2" style="display: none; font-size: 1.4em; margin: 10px 0; color: #FFD700; text-shadow: 0 0 5px rgba(255,215,0,0.5);">AEDの設置場所探しに迷わない。</li>
+                        <li id="goal3" style="display: none; font-size: 1.4em; margin: 10px 0; color: #FFD700; text-shadow: 0 0 5px rgba(255,215,0,0.5);">いざという時実際に使うための「心のバリア」をなくす。</li>
+                    </ul>
+                    <button class="quiz-button" id="revealGoalBtn" onclick="revealGoal(1)">活動の柱を見る (1/3)</button>
+                </div>
+                <p id="goalSummary" style="font-size: 1.3em; display: none; margin-top: 20px;">
+                    この３つの実現を目指してAEDの普及活動を行っています
+                </p>
+                <hr style="margin: 20px auto; width: 50%; border-color: rgba(255,255,255,0.2);">
+
+                <p style="font-size: 1.6em; font-weight: bold; text-align: center; color: #FFD700;">
+                    本日は「AEDマイマップ作り」を行っていただきます
+                </p>
+                <p style="font-size: 1.2em; text-align: center; margin-top: 20px;">講演者：**小野塚健一郎**</p>
+            </div>
+        </div>
+
+        <div class="slide slide-2">
+            <div class="icon-large">🧱</div>
+            <h2>知識の壁を壊すクイズ</h2>
+            <div class="content-box">
+                <p style="font-size: 1.6em; margin-bottom: 25px; text-align: center;">**「知っている」を「できる」に変えるために、正しい知識を**</p>
+                <ul class="important-list">
+                    <li>
+                        <span id="quiz1-question" class="quiz-question" style="display: none;">クイズ①：AEDは心臓を動かす機械である</span>
+                        <button class="quiz-button" onclick="toggleQuizState('quiz1')">問題を見る</button>
+                        <span id="quiz1-answer" class="quiz-answer">✖ (リセットし、胸骨圧迫を助ける)</span>
+                    </li>
+                    <li>
+                        <span id="quiz2-question" class="quiz-question" style="display: none;">クイズ②：AEDは高校生、先生方も無条件で使える</span>
+                        <button class="quiz-button" onclick="toggleQuizState('quiz2')">問題を見る</button>
+                        <span id="quiz2-answer" class="quiz-answer">✖ (医師不在、意識・呼吸なしの条件がある)</span>
+                    </li>
+                    <li>
+                        <span id="quiz3-question" class="quiz-question" style="display: none;">クイズ③：AEDと同じ高度管理医療機器は？</span>
+                        <button class="quiz-button" onclick="toggleQuizState('quiz3')">問題を見る</button>
+                        <span id="quiz3-answer" class="quiz-answer">コンタクトレンズ</span>
+                    </li>
+                </ul>
+                <p style="margin-top: 30px; font-size: 1.3em; text-align: center;">**正しい知識と正しい行動が、勇気を後ろ盾するもの。**</p>
+            </div>
+        </div>
+
+        <div class="slide slide-3">
+            <div class="icon-large">😨</div>
+            <h2>【原体験】現場で電源ボタンが見つからない</h2>
+            <div class="content-box">
+                <p style="font-size: 1.5em; margin-bottom: 25px;">講習は完璧でした。しかし、現場で<span class="highlight" style="color: #333;">機種が違うAEDを前にパニックに</span>なり、**何もできませんでした。**</p>
+                <div class="warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p style="display: inline-block; margin-left: 10px; font-weight: bold;">「知っている」と「できる」の間にある、<br>パニックで一歩も踏み出せない現実。</p>
+                </div>
+                <p style="margin-top: 20px; font-size: 1.4em;">**『講習なんて、全く意味がなかった』**私は、その現実を講習だけでは伝えきれていなかったんです。</p>
+            </div>
+        </div>
+        
+        <div class="slide slide-4">
+            <div class="icon-large">✨</div>
+            <h2>【原動力】母を救った3つの奇跡</h2>
+            <div class="content-box">
+                <p style="font-size: 1.5em; margin-bottom: 25px;">数年前、私の母が心臓の**大動脈解離**で突然倒れました。</p>
+                <h3 style="font-size: 2em; color: #FFD700; margin-bottom: 20px; text-align: center;">母の命を救った「3つの奇跡」</h3>
+                <ul class="important-list">
+                    <li>**奇跡1：** 倒れたのが、たまたま<span class="highlight" style="color: #333;">保育園の前</span>だったこと。</li>
+                    <li>**奇跡2：** そこに保育士さんがいて、<span class="highlight" style="color: #333;">AEDをすぐに手配</span>してくれたこと。</li>
+                    <li>**奇跡3：** さらに、<span class="highlight" style="color: #333;">近くに病院があった</span>こと。</li>
+                </ul>
+                <p style="margin-top: 30px; font-size: 1.4em;">もし誰もいなかったら？もしAEDの場所がわからなかったら？<br>この経験が、私の活動の<span class="highlight" style="color: #333;">決定的な原動力</span>となりました。</p>
+            </div>
+        </div>
+
+        <div class="slide slide-5">
+            <div class="icon-large">🎤</div>
+            <h2>伝え方を変える：多様な発信の力</h2>
+            <div class="content-box">
+                <p style="font-size: 1.5em; margin-bottom: 25px;">**「正しいだけ」では人は動かない。**もっと伝え方を工夫しなければ。</p>
+                <ul class="steps">
+                    <li>漫才、落語、小説、かるた、ポエムなど、<span class="highlight" style="color: #333;">多様な形で正しい情報を発信。</span></li>
+                    <li>実は...**特別なことはやっていない**。「笑える話」で関心を持ってもらう。</li>
+                    <li>**意味を作り直す**：講習を、命を守る「選択肢」につながる活動へ。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide slide-6">
+            <div class="icon-large">💚</div>
+            <h2>あなたにしかできないボランティア</h2>
+            <div class="content-box" style="text-align: center;">
+                <p style="font-size: 1.5em; margin-bottom: 20px;">人の役に立つことは**多様な形**があります（清掃、寄付、講習、発信）。</p>
+                <h1 style="font-size: 3em; color: #FFD700; text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);">
+                    🎯 AED × ⭐ SKILL = 💚 MY VOLUNTEER
+                </h1>
+                <p style="margin-top: 20px; font-size: 1.4em;">**好きなこと・得意なこと**に「誰かを助けたい」という気持ちを乗せることで、あなたの**「得意」が「ボランティア」になる**可能性があります。</p>
+            </div>
+        </div>
+
+        <div class="slide slide-7">
+            <div class="icon-large"><i class="fas fa-map-marked-alt"></i></div>
+            <h2>今日からできるボランティア：AEDマイマップ</h2>
+            <div class="content-box">
+                <p style="font-size: 1.6em; margin-bottom: 25px;">Googleマイマップを使い、地域のAED情報をまとめる活動は、**誰でもできる立派なボランティア**です。</p>
+                <h3 style="font-size: 1.8em; color: #FFD700; margin-bottom: 15px; text-align: center;">【命を救う地図にするための視点】</h3>
+                <ul class="important-list">
+                    <li>**情報の多角化：** 単に場所だけでなく、**利用可能時間**（夜間・休日）を必ず確認。</li>
+                    <li>**正確な情報：** 設置場所（1階エレベーター横など）を正確に記入し、現場でのパニックを減らす。</li>
+                    <li>**立川市内のデータ**を集め、地図を作り始めましょう！</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide slide-8">
+            <div class="icon-large">🗺️</div>
+            <h1>Googleマイマップって何？</h1>
+            <div class="content-box">
+                <p style="font-size: 1.6em; margin-bottom: 30px;">Googleマップをベースに、自分だけの<br>オリジナル地図を作成・編集・共有できる<span class="highlight">無料ツール</span>！</p>
+                <ul>
+                    <li>食べ歩き、避難経路、AEDマップなどを作成可能</li>
+                    <li>地図に目印（ピン）を立て、写真やメモを追加できる</li>
+                    <li>作った地図をみんなと簡単に共有できる</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide slide-9">
+            <h2>地図を作成しよう！</h2>
+            <div class="content-box">
+                <p style="font-size: 1.5em; margin-bottom: 30px;">**スマホ・PC共通の基本ステップ**</p>
+                <ul class="steps">
+                    <li>「Googleマイマップ」にアクセス！（ブラウザでログイン）</li>
+                    <li><span class="highlight">「新しい地図を作成」</span>をクリック</li>
+                    <li>タイトル・レイヤを設定！
+                        <ul style="margin-top: 10px; font-size: 0.9em; text-align: left;">
+                            <li>タイトル：「立川市砂川高校 AEDマップ」など</li>
+                            <li>レイヤ名：「学校・公共施設AED」など、グループ分けに使う</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide slide-10">
+            <h2>AEDの場所を追加しよう！</h2>
+            <div class="content-box">
+                <p style="font-size: 1.3em; margin-bottom: 25px;"><span class="emoji">💻</span>**PCでの操作が効率的！**</p>
+                <ul class="steps">
+                    <li>**場所を検索して追加：**検索バーに施設名を入力し、「地図に追加」を選択</li>
+                    <li>**手動でピンを立てる：**ツールバーの<span class="highlight">「マーカーを追加」📌</span>アイコンで、正確な場所にピンを立てる</li>
+                    <li>**ピンの色を変更：**ピンをタップし、スタイルのアイコンで色やアイコンを❤️に変更</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide slide-11">
+            <h2>詳細メモの記入とスマホ操作</h2>
+            <div class="content-box">
+                <p style="font-size: 1.4em; margin-bottom: 25px;">**詳細メモを追加**</p>
+                <p style="margin-bottom: 20px;">ピンをタップして、名称と説明（<span class="highlight">特に重要！</span>）を入力</p>
+                <ul>
+                    <li>**設置場所：**「1階エレベーター横」など具体的に！</li>
+                    <li>**利用可能時間：**「終日利用可」など必ず記入</li>
+                    <li>**設置場所の写真**を添付すると、緊急時に探しやすくなる！</li>
+                </ul>
+                <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);">
+                    <p><span class="emoji">📱</span>**スマホ操作のポイント：**</p>
+                    <p style="margin-top: 10px;">「マーカーを追加」アイコンをタップしてから、地図上の場所をタップしてピンを立てる</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide slide-12">
+            <h2>情報を集めるコツ！</h2>
+            <div class="content-box">
+                <p style="font-size: 1.4em; margin-bottom: 30px;">**効率よく、正確な情報を集めよう！**</p>
+                <div style="text-align: left; margin: 20px 0;">
+                    <p style="font-size: 1.3em; margin-bottom: 15px;"><span class="emoji">🔍</span>**1. 地域の「オープンデータ」を活用**</p>
+                    <ul style="margin-left: 20px; text-align: left;">
+                        <li>「（地域名） AED オープンデータ」で検索</li>
+                        <li>CSVデータがあれば、PCから<span class="highlight">「インポート」機能</span>で一括追加できる！（超時短！）</li>
+                    </ul>
+                    <p style="font-size: 1.3em; margin: 25px 0 15px 0;"><span class="emoji">🚶</span>**2. 自ら現地調査する**（情報の正確性を高める！）</p>
+                    <ul style="margin-left: 20px; text-align: left;">
+                        <li>正確な位置、利用可能時間を必ず確認</li>
+                        <li>目印の写真をスマホで撮影してピンに添付</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide slide-13">
+            <h2>作った地図を共有しよう！</h2>
+            <div class="content-box">
+                <p style="font-size: 1.5em; margin-bottom: 30px;">**みんなで「命を守る地図」を広めよう！**</p>
+                <ul class="steps">
+                    <li>「共有」ボタンをクリック！</li>
+                    <li>アクセス権を設定！
+                        <ul style="margin-top: 10px; text-align: left;">
+                            <li>設定を<span class="highlight">「オン - リンクを知っている全員」</span>に変更</li>
+                        </ul>
+                    </li>
+                    <li>リンクをコピーして共有！</li>
+                </ul>
+                <div class="warning" style="text-align: left;">
+                    <p><span class="emoji">🚨</span>**注意：**編集者として自分の名前が公開されないか確認しましょう</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide slide-14">
+            <div class="icon-large">❤️</div>
+            <h2>なぜAEDマップを作るの？</h2>
+            <div class="content-box">
+                <p style="font-size: 1.6em; margin-bottom: 30px;">**命を守るための時間との戦い！** <span class="emoji">⏱️</span></p>
+                <ul>
+                    <li>AEDは救急車が来るまでの<span class="highlight">命綱</span>。使用すると救命率が大きく向上する</li>
+                    <li>**救命率：**心停止後、1分経つごとに<span class="highlight">約10%下がる</span></li>
+                </ul>
+                <div style="margin-top: 40px; padding: 30px; background: rgba(255,255,255,0.2); border-radius: 15px; font-size: 1.5em; border: 1px solid rgba(255,255,255,0.3);">
+                    <p>**あなたの地図が、地域の誰かの命を救うかもしれません！** <span class="emoji">✨</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="slide slide-15">
+            <div class="icon-large">🙏</div>
+            <h2>あなたにしかできない活動へ</h2>
+            <div class="content-box">
+                <p style="font-size: 1.6em; margin-bottom: 20px; text-align: center;">**AEDがあっても「使えなかった」という悲しい事実**を減らしたい。</p>
+                <div style="margin-top: 30px; padding: 30px; background: rgba(255,255,255,0.2); border-radius: 15px; font-size: 1.5em;">
+                    <p>自分には無理かもと諦める必要はありません。</p>
+                    <p style="margin-top: 10px; font-weight: bold;">あなたの**「好きなこと・得意なこと」**に「誰かを助けたい」を乗せて、一緒に活動していきましょう！</p>
+                    <p style="margin-top: 20px; font-weight: bold; color: #ADD8E6;">一歩を踏み出す勇気を、正しい知識と準備で支えましょう。</p>
+                </div>
+            </div>
+            <p style="margin-top: 50px; font-size: 2.5em; font-weight: bold; color: #FFD700;">ご清聴ありがとうございました</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i> 前へ</button>
+        <button id="nextBtn" onclick="changeSlide(1)">次へ <i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <script>
+        // JAVASCRIPT FOR SLIDE CONTROL
+        let currentSlide = 0;
+        const totalSlides = 15; // スライド総数を15に更新
+        const container = document.getElementById('slidesContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentSlideSpan = document.getElementById('currentSlide');
+        const totalSlidesSpan = document.getElementById('totalSlides');
+
+        // --- Slide 1 Interactive Goals Control ---
+        function resetGoals() {
+            const goals = [
+                document.getElementById('goal1'),
+                document.getElementById('goal2'),
+                document.getElementById('goal3')
+            ];
+            goals.forEach(goal => { if(goal) goal.style.display = 'none'; });
+            
+            const summary = document.getElementById('goalSummary');
+            if(summary) summary.style.display = 'none';
+
+            const button = document.getElementById('revealGoalBtn');
+            if (button) {
+                button.textContent = '活動の柱を見る (1/3)';
+                button.onclick = () => revealGoal(1);
+            }
+        }
+        
+        function revealGoal(step) {
+            if (currentSlide !== 0) return;
+
+            const goals = [
+                document.getElementById('goal1'),
+                document.getElementById('goal2'),
+                document.getElementById('goal3')
+            ];
+            const summary = document.getElementById('goalSummary');
+            const button = document.getElementById('revealGoalBtn');
+            
+            if (!button || !goals[0]) return; // Safety check
+
+            if (step <= goals.length) {
+                goals[step - 1].style.display = 'block';
+                if (step < goals.length) {
+                    button.textContent = `活動の柱を見る (${step + 1}/${goals.length})`;
+                    button.onclick = () => revealGoal(step + 1);
+                } else {
+                    button.textContent = 'まとめを見る';
+                    button.onclick = () => revealGoal(step + 1);
+                }
+            } else if (step === goals.length + 1) {
+                summary.style.display = 'block';
+                button.textContent = '活動の柱を隠す';
+                button.onclick = () => resetGoals();
+            } else {
+                resetGoals();
+            }
+        }
+        // --- End Slide 1 Control ---
+
+        // --- Slide 2 Interactive Quiz Control ---
+        function toggleQuizState(quizId) {
+            if (currentSlide !== 1) return; // Only execute on Slide 2
+            
+            const questionElement = document.getElementById(quizId + '-question');
+            const answerElement = document.getElementById(quizId + '-answer');
+            const buttonElement = document.querySelector(`.slide-2 button[onclick="toggleQuizState('${quizId}')"]`);
+
+            if (answerElement.style.display === 'inline') {
+                // State 3: 問題と答えが表示されている状態 -> 全て非表示に戻す
+                questionElement.style.display = 'none';
+                answerElement.style.display = 'none';
+                buttonElement.textContent = '問題を見る';
+            } else if (questionElement.style.display === 'inline') {
+                // State 2: 問題が表示され、答えが非表示の状態 -> 答えを表示する
+                answerElement.style.display = 'inline';
+                buttonElement.textContent = '隠す';
+            } else {
+                // State 1: 問題も答えも非表示の状態 -> 問題を表示する
+                questionElement.style.display = 'inline';
+                answerElement.style.display = 'none'; // 念のため非表示を確保
+                buttonElement.textContent = '答えを見る';
+            }
+        }
+        // --- End Slide 2 Control ---
+
+        function updateSlide() {
+            // スライドの横移動
+            container.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            
+            // カウンターの更新
+            currentSlideSpan.textContent = currentSlide + 1;
+            
+            // ボタンの有効/無効設定
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            let newSlide = currentSlide + direction;
+            if (newSlide < 0) newSlide = 0;
+            if (newSlide >= totalSlides) newSlide = totalSlides - 1;
+            
+            if (newSlide !== currentSlide) {
+                // If leaving slide 1, reset goals for next time.
+                if (currentSlide === 0) {
+                    resetGoals();
+                }
+                currentSlide = newSlide;
+                updateSlide();
+            }
+        }
+
+        // キーボード操作
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // タッチ操作（スワイプ）
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            // 50px以上スワイプした場合に切り替え
+            if (touchStartX - touchEndX > 50) changeSlide(1); // 左スワイプで次へ
+            if (touchEndX - touchStartX > 50) changeSlide(-1); // 右スワイプで前へ
+        });
+
+        // 初期設定
+        totalSlidesSpan.textContent = totalSlides;
+        updateSlide();
+        resetGoals(); // 念のため、初期ロード時にSlide 1の状態をリセット
+    </script>
+</body>
+</html>
